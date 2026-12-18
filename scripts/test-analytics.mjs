@@ -24,6 +24,53 @@ test('production initializes exactly once and preserves queued events', () => {
   }
 });
 
+test('headless and automated browsers never load GA4', () => {
+  const cases = [
+    { navigator: { webdriver: true, userAgent: 'Mozilla/5.0' } },
+    { navigator: { webdriver: false, userAgent: 'Mozilla/5.0 HeadlessChrome/120.0.0.0' } },
+    { navigator: { userAgent: 'Mozilla/5.0 (PhantomJS)' }, callPhantom: true },
+    { navigator: { webdriver: false, userAgent: 'Mozilla/5.0' }, documentWebdriver: 'true' }
+  ];
+
+  for (const extra of cases) {
+    const scripts = [];
+    const window = {
+      location: { hostname: 'dailydisspatch.com' },
+      navigator: extra.navigator,
+      callPhantom: extra.callPhantom,
+      dataLayer: []
+    };
+    const document = {
+      querySelector: () => null,
+      createElement: () => ({}),
+      head: { appendChild: (script) => scripts.push(script) },
+      documentElement: { getAttribute: (name) => (name === 'webdriver' ? extra.documentWebdriver || null : null) }
+    };
+    vm.runInNewContext(code, { window, document });
+    assert.equal(scripts.length, 0);
+    assert.equal(window.gtag, undefined);
+    assert.equal(window.dataLayer.length, 0);
+  }
+});
+
+test('an ordinary browser with webdriver false still loads GA4', () => {
+  const scripts = [];
+  const window = {
+    location: { hostname: 'dailydisspatch.com' },
+    navigator: { webdriver: false, userAgent: 'Mozilla/5.0 (Windows NT 10.0) Chrome/120.0.0.0' },
+    dataLayer: []
+  };
+  const document = {
+    querySelector: () => null,
+    createElement: () => ({}),
+    head: { appendChild: (script) => scripts.push(script) }
+  };
+  vm.runInNewContext(code, { window, document });
+  assert.equal(scripts.length, 1);
+  assert.equal(typeof window.gtag, 'function');
+  assert.equal(window.dataLayer.some((event) => event[0] === 'config' && event[1] === 'G-E90B5KHBVV'), true);
+});
+
 test('preview and local hosts never initialize production analytics', () => {
   for (const hostname of ['localhost', '127.0.0.1', 'richducat.github.io', 'preview.example.com']) {
     const window = { location: { hostname } };
