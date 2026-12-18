@@ -57,8 +57,7 @@ import {
   Map,
   Activity,
   Info,
-  Shield,
-  Clock
+  Shield
 } from 'lucide-react';
 
 const FinancePage = lazy(() => import('./FinancePage'));
@@ -548,7 +547,7 @@ const PortalHeader = ({ activeTab, onTabChange, tickerItems, isReading }) => (
         <div className="bg-red-600 p-2 rounded-lg transform -rotate-6 shadow-md"><Globe className="w-8 h-8 text-white" aria-hidden="true" /></div>
         <div className="leading-none">
           <h1 className="text-3xl font-black tracking-tighter italic text-slate-900 font-serif">Diss-patch<span className="text-red-600">!</span></h1>
-          <p className="text-[10px] text-slate-500 font-bold tracking-widest uppercase">The Front Page of the Simulation</p>
+          <p className="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Original satire · The front page of the simulation</p>
         </div>
       </div>
       {!isReading && (
@@ -578,10 +577,10 @@ const PortalHeader = ({ activeTab, onTabChange, tickerItems, isReading }) => (
       <div className="animate-ticker-move absolute w-full flex">
         {tickerItems.length > 0 ? (
           tickerItems.map((item, i) => (
-            <span key={i} className="mx-8 font-bold uppercase inline-flex items-center gap-2"><span className="text-red-600 font-black">BREAKING:</span> {item}</span>
+            <span key={i} className="mx-8 font-bold uppercase inline-flex items-center gap-2"><span className="text-amber-700 font-black">PARODY:</span> {item}</span>
           ))
         ) : (
-          <span className="mx-8 font-bold uppercase">LOADING INTELLIGENCE STREAMS...</span>
+          <span className="mx-8 font-bold uppercase">LOADING THE PARODY DESK...</span>
         )}
       </div>
     </div>
@@ -672,7 +671,7 @@ const Footer = ({ setActiveTab }) => (
     <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
       <div>
         <h4 className="font-black text-lg mb-4 italic">Diss-patch<span className="text-red-600">!</span></h4>
-        <p className="text-slate-400">Real News. Fake Problems. Total Chaos.</p>
+        <p className="text-slate-400">Original satire. Invented problems. Total chaos.</p>
       </div>
       <div>
         <h5 className="font-bold uppercase text-slate-500 mb-3">Sections</h5>
@@ -724,112 +723,146 @@ const Footer = ({ setActiveTab }) => (
 
 // --- PAGES ---
 
-const NativeAd = ({ title, sponsor, category, description }) => {
+const SATIRE_IMAGE_CATEGORY = {
+  Politics: 'politics',
+  Defense: 'defense',
+  Finance: 'finance',
+  Technology: 'tech',
+  Culture: 'satire'
+};
+
+const HOME_DESKS = [
+  { key: 'Politics', title: 'Political Circus', icon: Globe, accent: 'text-blue-600', hover: 'group-hover:text-blue-600', tone: 'light' },
+  { key: 'Finance', title: 'Money & Mayhem', icon: DollarSign, accent: 'text-emerald-600', hover: 'group-hover:text-emerald-600', tone: 'light' },
+  { key: 'Defense', title: 'Defense Desk', icon: ShieldAlert, accent: 'text-green-700', hover: 'group-hover:text-green-700', tone: 'light' },
+  { key: 'Culture', title: 'Culture Desk', icon: MessageSquare, accent: 'text-orange-600', hover: 'group-hover:text-orange-700', tone: 'warm' },
+  { key: 'Technology', title: 'Tech Absurdities', icon: Zap, accent: 'text-indigo-600', hover: 'group-hover:text-indigo-600', tone: 'light' }
+];
+
+const satireImageCategory = (category) => SATIRE_IMAGE_CATEGORY[category] || 'satire';
+
+const satireArticleHref = (article) => `/articles/${encodeURIComponent(article.slug)}.html`;
+
+const sortOriginalSatire = (articles) =>
+  articles
+    .map((article, index) => ({ article, index }))
+    .sort((a, b) => {
+      const featuredDelta = Number(Boolean(b.article.featured)) - Number(Boolean(a.article.featured));
+      if (featuredDelta) return featuredDelta;
+      const dateDelta = String(b.article.date || '').localeCompare(String(a.article.date || ''));
+      if (dateDelta) return dateDelta;
+      return a.index - b.index;
+    })
+    .map(({ article }) => article);
+
+const OriginalSatireLink = ({ article, hoverClass = 'group-hover:text-blue-600', imageClassName = 'bg-slate-100', layout = 'row' }) => {
+  const category = satireImageCategory(article.category);
+  const href = satireArticleHref(article);
+
+  if (layout === 'stack') {
+    return (
+      <a href={href} className="group flex h-full flex-col">
+        <div className="mb-3 h-32 w-full flex-shrink-0 overflow-hidden rounded bg-slate-100 shadow-sm">
+          <NewsImage item={article} category={category} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+        </div>
+        <p className="mb-1 text-[10px] font-black uppercase tracking-wide text-amber-800">Parody · {article.category}</p>
+        <h4 className="line-clamp-3 text-[14px] font-bold leading-snug text-slate-800 group-hover:text-blue-600">{article.title}</h4>
+      </a>
+    );
+  }
+
   return (
-    <div className="bg-slate-50 rounded-lg shadow-sm border border-slate-200 overflow-hidden cursor-pointer group flex flex-col relative transition-all hover:bg-slate-100 hover:shadow-md">
-      <div className="absolute top-2 right-2 bg-yellow-400 text-yellow-900 text-[9px] font-black px-2 py-0.5 rounded shadow uppercase z-10 w-fit">Sponsored</div>
-      <div className="h-36 w-full bg-slate-200 relative overflow-hidden mb-3">
-        <NewsImage item={{ title }} category={category || 'finance'} className="w-full h-full object-cover filter brightness-95 group-hover:scale-105 transition-transform" />
+    <a href={href} className="group flex gap-4">
+      <div className={`h-20 w-24 flex-shrink-0 overflow-hidden rounded shadow-sm ${imageClassName}`}>
+        <NewsImage item={article} category={category} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
       </div>
-      <div className="px-4 pb-4 flex flex-col flex-1">
-        <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-2 flex items-center gap-1"><ExternalLink className="w-3 h-3" /> {sponsor}</span>
-        <h4 className="font-bold text-[14px] text-slate-900 leading-snug mb-2 group-hover:text-blue-700">{title}</h4>
-        <p className="text-xs text-slate-600 mt-auto line-clamp-2">{description || 'Click to learn more and see why millions are making the switch today.'}</p>
+      <div>
+        <h4 className={`mb-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-slate-800 ${hoverClass}`}>{article.title}</h4>
+        <p className="text-xs font-medium text-amber-800">Parody · {article.date}</p>
       </div>
-    </div>
+    </a>
   );
 };
 
-const PartnerOffers = () => (
-  <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-lg shadow-xl border border-slate-700 p-5 mt-6 mb-6">
-    <h3 className="font-black text-[15px] uppercase text-yellow-400 mb-4 border-b border-slate-700 pb-3 tracking-wide flex items-center gap-2"><DollarSign className="w-5 h-5"/> Featured Partners</h3>
-    <div className="space-y-4">
-      <div className="bg-slate-800 p-4 rounded border border-slate-600 hover:border-yellow-500 hover:shadow-lg cursor-pointer transition-all group">
-         <div className="flex justify-between items-center mb-2">
-            <span className="font-bold text-white group-hover:text-yellow-400 decoration-yellow-400 group-hover:underline">Apex Crypto</span>
-            <span className="bg-green-600 text-white text-[10px] px-2 py-1 rounded shadow-sm font-bold uppercase tracking-widest leading-none">+ $250 Bonus</span>
-         </div>
-         <p className="text-xs text-slate-300 leading-relaxed">Trade 150+ tokens with zero hidden fees. Rated #1 exchange for 2026.</p>
-      </div>
-      <div className="bg-slate-800 p-4 rounded border border-slate-600 hover:border-yellow-500 hover:shadow-lg cursor-pointer transition-all group">
-         <div className="flex justify-between items-center mb-2">
-            <span className="font-bold text-white group-hover:text-yellow-400 decoration-yellow-400 group-hover:underline">WealthFrontier</span>
-            <span className="bg-blue-600 text-white text-[10px] px-2 py-1 rounded shadow-sm font-bold uppercase tracking-widest leading-none">High Yield</span>
-         </div>
-         <p className="text-xs text-slate-300 leading-relaxed">5.5% APY on your cash sweeps. Secure your future today.</p>
-      </div>
-       <div className="bg-slate-800 p-4 rounded border border-slate-600 hover:border-yellow-500 hover:shadow-lg cursor-pointer transition-all group">
-         <div className="flex justify-between items-center mb-2">
-            <span className="font-bold text-white group-hover:text-yellow-400 decoration-yellow-400 group-hover:underline">Gold IRA Pro</span>
-            <span className="bg-yellow-600 text-white text-[10px] px-2 py-1 rounded shadow-sm font-bold uppercase tracking-widest leading-none">Free Kit</span>
-         </div>
-         <p className="text-xs text-slate-300 leading-relaxed">Protect your retirement from inflation with physical gold holding.</p>
-      </div>
-    </div>
-  </div>
-);
+const DeskColumn = ({ desk }) => {
+  const Icon = desk.icon;
+  const warm = desk.tone === 'warm';
 
-const YahooStyleHome = ({ onArticleSelect, setActiveTab }) => {
-  const [news, setNews] = useState(() => ({
-    politics: getFeedSnapshot('political', 15),
-    defense: getFeedSnapshot('defense', 15),
-    conspiracy: getFeedSnapshot('conspiracy', 15),
-    tech: [], finance: [], world: [], science: []
-  }));
+  return (
+    <section className={warm ? 'rounded-lg border border-orange-200 bg-orange-50 p-5 shadow-sm' : 'rounded-lg border border-slate-200 bg-white p-5 shadow-sm'}>
+      <h3 className={`mb-4 flex items-center gap-2 border-b pb-3 text-xl font-black ${warm ? 'border-orange-200 text-amber-950' : 'border-slate-200 text-slate-900'}`}>
+        <Icon className={`h-5 w-5 ${desk.accent}`} />
+        {desk.title}
+        <span className="ml-auto rounded bg-amber-100 px-2 py-1 text-[10px] font-black uppercase tracking-widest text-amber-800">Parody</span>
+      </h3>
+      <div className="space-y-4">
+        {desk.articles.map((article) => (
+          <OriginalSatireLink
+            key={article.slug}
+            article={article}
+            hoverClass={desk.hover}
+            imageClassName={warm ? 'bg-orange-100' : 'bg-slate-100'}
+          />
+        ))}
+      </div>
+    </section>
+  );
+};
+
+const YahooStyleHome = ({ setActiveTab }) => {
+  const [articles, setArticles] = useState([]);
+  const [archiveState, setArchiveState] = useState('loading');
   const [visibleWireCount, setVisibleWireCount] = useState(12);
 
   useEffect(() => {
     let cancelled = false;
 
-    const fetchAll = async () => {
-      const [politics, defense, conspiracy, tech, finance, world, science] = await Promise.all([
-        fetchFeedItems('political', { limit: 50 }),
-        fetchFeedItems('defense', { limit: 50 }),
-        fetchFeedItems('conspiracy', { limit: 50 }),
-        fetchFeedItems('tech', { limit: 50 }),
-        fetchFeedItems('finance', { limit: 50 }),
-        fetchFeedItems('world', { limit: 50 }),
-        fetchFeedItems('science', { limit: 50 })
-      ]);
-
-      if (!cancelled) {
-        setNews({ politics, defense, conspiracy, tech, finance, world, science });
-      }
-    };
-
-    fetchAll().catch((error) => {
-      if (!cancelled) {
-        console.error('Home feed refresh failed', error);
-      }
-    });
+    fetch('/articles/index.json')
+      .then((response) => (response.ok ? response.json() : []))
+      .then((list) => {
+        if (cancelled) return;
+        setArticles(Array.isArray(list) ? list : []);
+        setArchiveState('ready');
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        console.error('Original satire archive failed', error);
+        setArchiveState('error');
+      });
 
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const mixedWire = React.useMemo(() => {
-    const all = [
-      ...(news.politics || []).slice(6),
-      ...(news.defense || []).slice(5),
-      ...(news.conspiracy || []).slice(5),
-      ...(news.tech || []),
-      ...(news.finance || []),
-      ...(news.world || []),
-      ...(news.science || []),
-      ...SATIRE_HEADLINES.slice(3) 
-    ];
-    let mixed = [];
-    const len = all.length;
-    for(let i=0; i<len; i++) {
-        mixed.push(all[i]);
-    }
-    // Pseudo-shuffle deterministically so it doesn't flicker endlessly
-    return mixed.sort((a,b) => (a.title?.length || 0) - (b.title?.length || 0)).reverse();
-  }, [news]);
+  const layout = React.useMemo(() => {
+    const ordered = sortOriginalSatire(
+      articles.filter((article) => article && article.slug && article.title)
+    );
+    const used = new Set();
+    const hero = ordered[0] || null;
+    if (hero) used.add(hero.slug);
+
+    const pick = (category, count) => {
+      const picked = [];
+      for (const article of ordered) {
+        if (picked.length >= count) break;
+        if (article.category !== category || used.has(article.slug)) continue;
+        used.add(article.slug);
+        picked.push(article);
+      }
+      return picked;
+    };
+
+    return {
+      hero,
+      desks: HOME_DESKS.map((desk) => ({ ...desk, articles: pick(desk.key, 3) })).filter((desk) => desk.articles.length),
+      wire: ordered.filter((article) => !used.has(article.slug))
+    };
+  }, [articles]);
 
   const handleLoadMore = () => {
-    setVisibleWireCount(prev => prev + 12);
+    setVisibleWireCount((prev) => prev + 12);
   };
 
   return (
@@ -849,125 +882,81 @@ const YahooStyleHome = ({ onArticleSelect, setActiveTab }) => {
           </div>
         </aside>
         <div className="flex-1 min-w-0">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
-            <div className="md:col-span-2 lg:col-span-3">
-              {news.politics[0] && (
-                <div onClick={() => onArticleSelect(news.politics[0])} className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden cursor-pointer group h-[28rem] relative">
-                  <div className="absolute inset-0">
-                    <NewsImage item={news.politics[0]} category="politics" className="brightness-75 group-hover:brightness-50 transition-all object-cover h-full w-full" priority />
-                  </div>
-                  <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black via-black/80 to-transparent p-6 pt-24">
-                    <span className="bg-red-600 text-white text-[10px] font-bold px-3 py-1.5 rounded uppercase mb-3 inline-block shadow">Breaking News</span>
-                    <h2 className="text-3xl md:text-5xl font-black text-white leading-tight group-hover:underline drop-shadow-md">{news.politics[0].title}</h2>
-                    <p className="hidden md:block text-slate-200 mt-3 line-clamp-2 max-w-3xl drop-shadow text-lg">{news.politics[0].description.replace(/<[^>]*>?/gm, '')}</p>
-                  </div>
+          <div role="note" className="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950">
+            <p className="text-sm font-black uppercase tracking-wide">Original satire and parody. Not breaking news.</p>
+            <p className="mt-1 text-sm leading-relaxed">Every headline on this page was written by The Daily Diss-patch. These are fictional parody pieces. They are not live reports, and they are not rewritten from another outlet.</p>
+          </div>
+
+          {archiveState === 'loading' && (
+            <p className="mb-6 text-sm font-bold uppercase tracking-widest text-slate-500">Setting the parody desk...</p>
+          )}
+
+          {archiveState !== 'loading' && !layout.hero && (
+            <div className="mb-6 rounded-lg border border-slate-200 bg-white p-8 text-center">
+              <p className="font-bold text-slate-900">The parody desk is empty right now.</p>
+              <a href="/articles/" className="mt-3 inline-block font-bold text-blue-700 underline">Open the archive</a>
+            </div>
+          )}
+
+          {layout.hero && (
+            <a href={satireArticleHref(layout.hero)} className="group relative mb-6 block h-[28rem] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+              <div className="absolute inset-0">
+                <NewsImage item={layout.hero} category={satireImageCategory(layout.hero.category)} className="h-full w-full object-cover brightness-75 transition-all group-hover:brightness-50" priority />
+              </div>
+              <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black via-black/80 to-transparent p-6 pt-24">
+                <span className="mb-3 inline-block rounded bg-amber-400 px-3 py-1.5 text-[10px] font-black uppercase text-amber-950 shadow">Original satire</span>
+                <h2 className="text-3xl font-black leading-tight text-white drop-shadow-md group-hover:underline md:text-5xl">{layout.hero.title}</h2>
+                <p className="mt-3 hidden max-w-3xl text-lg text-slate-200 drop-shadow line-clamp-2 md:block">A fictional parody from the Diss-patch desk. Not a wire story, and not breaking news.</p>
+              </div>
+            </a>
+          )}
+
+          <TechKombatBanner />
+
+          {layout.desks.length > 0 && (
+            <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {layout.desks.map((desk) => (
+                <DeskColumn key={desk.key} desk={desk} />
+              ))}
+            </div>
+          )}
+
+          {layout.wire.length > 0 && (
+            <div className="mb-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="mb-4 flex items-center gap-2 border-b border-slate-200 pb-3 text-xl font-black text-slate-900">
+                <Sparkles className="h-5 w-5 text-amber-600" /> More from the parody desk
+              </h3>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {layout.wire.slice(0, visibleWireCount).map((article) => (
+                  <OriginalSatireLink key={article.slug} article={article} layout="stack" />
+                ))}
+              </div>
+              {visibleWireCount < layout.wire.length && (
+                <div className="mt-8 border-t border-slate-100 pt-4 text-center">
+                  <button onClick={handleLoadMore} className="cursor-pointer rounded border border-slate-300 bg-slate-100 px-8 py-3 text-[12px] font-bold uppercase tracking-widest text-slate-800 shadow-sm transition-colors hover:bg-slate-200 hover:shadow-md">Load more parody</button>
                 </div>
               )}
             </div>
-          </div>
-          
-          <TechKombatBanner />
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-            <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
-              <h3 className="font-black text-xl text-slate-900 mb-4 flex items-center gap-2 pb-3 border-b border-slate-200"><Globe className="w-5 h-5 text-blue-600" /> Political Circus</h3>
-              <div className="space-y-4">
-                {news.politics.slice(1, 4).map((item, i) => (
-                  <div key={i} onClick={() => onArticleSelect(item)} className="cursor-pointer group flex gap-4">
-                    <div className="w-24 h-20 flex-shrink-0 rounded overflow-hidden bg-slate-100 shadow-sm"><NewsImage item={item} category="politics" className="w-full h-full object-cover transition-transform group-hover:scale-105" /></div>
-                    <div><h4 className="font-bold text-[15px] text-slate-800 group-hover:text-blue-600 leading-snug mb-1.5 line-clamp-2">{item.title}</h4><p className="text-xs text-slate-500 font-medium">{item.pubDate ? new Date(item.pubDate).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '2 hours ago'}</p></div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            
-            <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
-              <h3 className="font-black text-xl text-slate-900 mb-4 flex items-center gap-2 pb-3 border-b border-slate-200"><ShieldAlert className="w-5 h-5 text-green-600" /> Global Conflict</h3>
-              <div className="space-y-4">
-                {news.defense.slice(0, 3).map((item, i) => (
-                  <div key={i} onClick={() => onArticleSelect(item)} className="cursor-pointer group flex gap-4">
-                    <div className="w-24 h-20 flex-shrink-0 rounded overflow-hidden bg-slate-100 shadow-sm"><NewsImage item={item} category="defense" className="w-full h-full object-cover transition-transform group-hover:scale-105" /></div>
-                    <div><h4 className="font-bold text-[15px] text-slate-800 group-hover:text-green-600 leading-snug mb-1.5 line-clamp-2">{item.title}</h4><p className="text-xs text-slate-500 font-medium uppercase">{item.author || 'Military Ops'}</p></div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-            <div className="bg-slate-900 rounded-lg shadow-xl border border-slate-700 p-5">
-              <h3 className="font-black text-xl text-white mb-4 flex items-center gap-2 pb-3 border-b border-slate-700"><Eye className="w-5 h-5 text-purple-400" /> The Truth Files</h3>
-              <div className="space-y-4">
-                {news.conspiracy.slice(0, 3).map((item, i) => (
-                  <div key={i} onClick={() => onArticleSelect(item)} className="cursor-pointer group flex gap-4 mix-blend-screen">
-                    <div className="w-24 h-20 flex-shrink-0 rounded overflow-hidden bg-slate-800"><NewsImage item={item} category="conspiracy" className="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity filter sepia" /></div>
-                    <div><h4 className="font-bold text-[15px] text-slate-200 group-hover:text-purple-400 leading-snug mb-1.5 line-clamp-2 drop-shadow">{item.title}</h4><p className="text-xs text-purple-500 font-mono tracking-widest uppercase shadow-sm">Unverified</p></div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-orange-50 rounded-lg shadow-sm border border-orange-200 p-5">
-              <h3 className="font-black text-xl text-amber-950 mb-4 flex items-center gap-2 pb-3 border-b border-orange-200"><MessageSquare className="w-5 h-5 text-orange-600" /> Satire Wire</h3>
-              <div className="space-y-4">
-                {SATIRE_HEADLINES.slice(0, 3).map((item, i) => (
-                  <div key={i} onClick={() => onArticleSelect(item)} className="cursor-pointer group flex gap-4">
-                    <div className="w-24 h-20 flex-shrink-0 rounded overflow-hidden bg-orange-100"><NewsImage item={item} category="satire" className="w-full h-full object-cover grayscale group-hover:grayscale-0 sepia opacity-80 transition-all" /></div>
-                    <div><h4 className="font-bold text-[15px] text-amber-950 group-hover:text-orange-700 leading-snug mb-1.5 line-clamp-2">{item.title}</h4><p className="text-xs text-amber-900 font-serif italic border border-orange-200 inline-block px-1 rounded bg-white">Parody Piece</p></div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-          
-          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5 mb-6">
-            <h3 className="font-black text-xl text-slate-900 mb-4 flex items-center gap-2 pb-3 border-b border-slate-200">
-               <Clock className="w-5 h-5 text-red-600" /> The Latest Wire
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {mixedWire.slice(0, visibleWireCount).map((item, i) => (
-                 <React.Fragment key={`wire-${i}`}>
-                   <div onClick={() => onArticleSelect(item)} className="cursor-pointer group flex flex-col h-full">
-                     <div className="w-full h-32 rounded overflow-hidden bg-slate-100 shadow-sm mb-3 flex-shrink-0">
-                        <NewsImage item={item} category={item.category || ['tech', 'finance', 'world', 'science'][i % 4]} className="w-full h-full object-cover transition-transform group-hover:scale-105" />
-                     </div>
-                     <h4 className="font-bold text-[14px] text-slate-800 group-hover:text-blue-600 leading-snug mb-1.5 line-clamp-3">{item.title}</h4>
-                   </div>
-                   {(i + 1) % 5 === 0 && (
-                     <NativeAd title={
-                        ["I tried this new AI portfolio manager...", "The 3 Credit Cards You Should Be Using in 2026", "What Wall Street Doesn't Want You to Know"][Math.floor(((i + 1) / 5) % 3)]
-                     } sponsor="Featured Partner" category="finance" />
-                   )}
-                 </React.Fragment>
-              ))}
-            </div>
-            {visibleWireCount < mixedWire.length && (
-              <div className="mt-8 text-center pt-4 border-t border-slate-100">
-                <button onClick={handleLoadMore} className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 px-8 rounded border border-slate-300 transition-colors uppercase text-[12px] tracking-widest shadow-sm hover:shadow-md cursor-pointer">Load More News</button>
-              </div>
-            )}
-          </div>
-
+          )}
         </div>
         <div className="w-full lg:w-80 flex-shrink-0 space-y-6">
           <VibeMarket />
-          <PartnerOffers />
           <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
-            <h3 className="font-black text-lg uppercase text-slate-900 mb-4 border-b pb-3 tracking-wide">Trending Now</h3>
+            <h3 className="font-black text-lg uppercase text-slate-900 mb-1 border-b pb-3 tracking-wide">Trending in the Simulation</h3>
+            <p className="mb-4 text-[11px] font-bold uppercase tracking-wide text-amber-800">Made-up topics. Not a news ranking.</p>
             <ul className="space-y-4">
               {['More Aliens', 'Inflation Act II', 'Florida Man Returns', 'Cyber Trucks Rusting', 'The Moon Landing Pt 2', 'Artificial Unintelligence'].map((t, i) => (
-                <li key={i} className="flex items-center gap-4 cursor-pointer group">
-                  <span className="text-2xl font-black text-slate-200 group-hover:text-blue-300 transition-colors">{i + 1}</span>
-                  <span className="text-sm font-bold text-slate-700 group-hover:text-blue-600 group-hover:underline">{t}</span>
+                <li key={i} className="flex items-center gap-4">
+                  <span className="text-2xl font-black text-slate-200">{i + 1}</span>
+                  <span className="text-sm font-bold text-slate-700">{t}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="bg-slate-50 rounded-lg border border-slate-200 p-6 text-center">
-            <h4 className="font-black text-slate-900 mb-2 uppercase text-[15px] tracking-widest">Subscribe to Chaos</h4>
-            <p className="text-[13px] text-slate-500 mb-5 leading-relaxed">Get the best of the worst news delivered directly to your inbox daily.</p>
-            <input type="email" placeholder="Email address" className="w-full px-4 py-2 text-sm border border-slate-300 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-slate-900" />
-            <button className="w-full bg-slate-900 text-white font-black py-3 px-4 rounded text-sm hover:bg-slate-800 transition-colors uppercase tracking-wider">Sign Up</button>
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-6">
+            <h4 className="mb-2 text-[15px] font-black uppercase tracking-widest text-amber-950">The desk, not a wire</h4>
+            <p className="text-[13px] leading-relaxed text-amber-900">These pieces live in the archive. The newsletter is offline until a real one is connected.</p>
+            <a href="/articles/" className="mt-4 inline-block text-sm font-bold text-amber-950 underline">Browse the parody archive</a>
           </div>
         </div>
       </div>
@@ -1351,7 +1340,7 @@ const App = () => {
   const [activeTab, setActiveTab] = useState('home');
   const [selectedArticle, setSelectedArticle] = useState(null);
   const [tickerItems, setTickerItems] = useState(() =>
-    getFeedSnapshot('political', 10).map((article) => article.title)
+    SATIRE_HEADLINES.slice(0, 12).map((article) => article.title)
   );
 
   const handleTabChange = (tab) => {
@@ -1371,16 +1360,16 @@ const App = () => {
   useEffect(() => {
     let cancelled = false;
 
-    fetchFeedItems('political', { limit: 10 })
-      .then((items) => {
-        if (!cancelled) {
-          setTickerItems(items.map((article) => article.title));
-        }
+    fetch('/articles/index.json')
+      .then((response) => (response.ok ? response.json() : []))
+      .then((list) => {
+        if (cancelled || !Array.isArray(list)) return;
+        const titles = list.filter((article) => article && article.title).slice(0, 16).map((article) => article.title);
+        if (titles.length) setTickerItems(titles);
       })
       .catch((error) => {
         if (!cancelled) {
-          console.error('Ticker feed failed', error);
-          setTickerItems(['Markets update unavailable - retrying shortly']);
+          console.error('Satire ticker failed', error);
         }
       });
 
@@ -1409,7 +1398,7 @@ const App = () => {
               ))}
             </div>
 
-            {activeTab === 'home' && <YahooStyleHome onArticleSelect={setSelectedArticle} setActiveTab={handleTabChange} />}
+            {activeTab === 'home' && <YahooStyleHome setActiveTab={handleTabChange} />}
             {activeTab === 'tracker' && <WTFWNPage setActiveTab={handleTabChange} />}
             {activeTab === 'military' && <MilitaryDashboard onArticleSelect={setSelectedArticle} setActiveTab={handleTabChange} feed={SATIRE_HEADLINES} />}
             {activeTab === 'conspiracy' && <ConspiracyPage onArticleSelect={setSelectedArticle} setActiveTab={handleTabChange} />}
